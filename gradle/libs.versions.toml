@@ -1,0 +1,78 @@
+[versions]
+agp = "8.13.0"
+kotlin = "2.2.20"
+coreKtx = "1.17.0"
+junit = "4.13.2"
+junitVersion = "1.3.0"
+espressoCore = "3.7.0"
+appcompat = "1.7.1"
+material = "1.13.0"
+activity = "1.11.0"
+constraintlayout = "2.2.1"
+glide = "5.0.5"
+gson = "2.13.1"
+retrofit = "3.0.0"
+converter = "3.0.0"
+moxyVersion = "2.2.2"
+koin = "4.1.1"
+fragment = "1.8.9"
+viewpager2 = "1.1.0"
+hannesdorfmann = "4.3.2"
+navigation = "2.9.5"
+lifecycleViewmodelKtx = "2.9.4"
+room = "2.8.1"
+
+[libraries]
+# Room
+android-room = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+android-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+android-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+
+# Moxy - библиотека для MVP паттерна
+moxy-community = { module = "com.github.moxy-community:moxy", version.ref = "moxyVersion" }
+moxy-android = { module = "com.github.moxy-community:moxy-android", version.ref = "moxyVersion" }
+moxy-community-compiler = {module = "com.github.moxy-community:moxy-compiler", version.ref = "moxyVersion"}
+
+# Lifecycle - ViewModel для MVVM
+androidx-lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "lifecycleViewmodelKtx" }
+
+# Navigation
+androidx-navigation-ui = { group = "androidx.navigation", name = "navigation-ui-ktx", version.ref = "navigation" }
+androidx-navigation = { group = "androidx.navigation", name = "navigation-fragment-ktx", version.ref = "navigation" }
+
+# AdapterDelegates - для работы с RecyclerView адаптерами
+hannesdorfmann-viewbinding = { group = "com.hannesdorfmann", name = "adapterdelegates4-kotlin-dsl-viewbinding", version.ref = "hannesdorfmann" }
+hannesdorfmann = { group = "com.hannesdorfmann", name = "adapterdelegates4-kotlin-dsl", version.ref = "hannesdorfmann" }
+
+# UI Components
+androidx-viewpager2 = { group = "androidx.viewpager2", name = "viewpager2", version.ref = "viewpager2" }
+androidx-fragment = { group = "androidx.fragment", name = "fragment-ktx", version.ref = "fragment" }
+
+# Koin dependency injection
+koin = { group = "io.insert-koin", name = "koin-android" , version.ref = "koin" }
+
+# Glide - загрузка и кэширование изображений
+glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
+
+# Network - сетевые запросы
+gson = { module = "com.google.code.gson:gson", version.ref = "gson"}
+converter = { module = "com.squareup.retrofit2:converter-gson", version.ref = "converter"}
+retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit"}
+
+# AndroidX Core
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+androidx-activity = { group = "androidx.activity", name = "activity-ktx", version.ref = "activity" }  # Добавлено -ktx
+androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+
+# Testing - тестирование
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
+androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+
+
