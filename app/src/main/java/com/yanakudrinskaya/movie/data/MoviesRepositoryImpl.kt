@@ -23,24 +23,46 @@ class MoviesRepositoryImpl(
     private val movieDbConvertor: MovieDbConvertor,
 ) : MoviesRepository {
 
+    companion object {
+        private const val TAG = "MoviesRepository"
+    }
+
     override suspend fun searchMovies(expression: String): Resource<List<Movie>> {
+
         val response = networkClient.doRequest(MovieSearchRequest(expression))
+
         return when (response.resultCode) {
             -1 -> {
                 Resource.Error("Проверьте подключение к интернету")
             }
+
             200 -> {
-                with(response as MoviesResponse) {
-                    val data = response.movies.map {
-                        Movie(it.id, it.resultType, it.image, it.title, it.description)
+                try {
+                    with(response as MoviesResponse) {
+                        val moviesList = results
+                        val data = moviesList.map { movieDto ->
+                            Movie(
+                                id = movieDto.id,
+                                resultType = movieDto.resultType,
+                                image = movieDto.image,
+                                title = movieDto.title,
+                                description = movieDto.description
+                            )
+                        }
+                        saveMovie(data)
+                        Resource.Success(data)
                     }
-                    // Сохраняем список фильмов в базу данных
-                    saveMovie(data)
-                    Resource.Success(data)
+                } catch (e: ClassCastException) {
+                    Resource.Error("Ошибка формата данных")
+                } catch (e: NullPointerException) {
+                    Resource.Error("Ошибка обработки данных")
+                } catch (e: Exception) {
+                    Resource.Error("Неожиданная ошибка")
                 }
             }
+
             else -> {
-                Resource.Error("Ошибка сервера")
+                Resource.Error("Ошибка сервера (код: ${response.resultCode})")
             }
         }
     }
@@ -59,24 +81,30 @@ class MoviesRepositoryImpl(
             -1 -> {
                 Resource.Error("Проверьте подключение к интернету")
             }
+
             200 -> {
-                with(response as MovieDetailsResponse) {
-                    Resource.Success(
-                        MovieDetails(
-                            id = id,
-                            title = title,
-                            imDbRating = imDbRating,
-                            year = year,
-                            countries = countries,
-                            genres = genres,
-                            directors = directors,
-                            writers = writers,
-                            stars = stars,
-                            plot = plot,
+                try {
+                    with(response as MovieDetailsResponse) {
+                        Resource.Success(
+                            MovieDetails(
+                                id = id,
+                                title = title,
+                                imDbRating = imDbRating,
+                                year = year,
+                                countries = countries,
+                                genres = genres,
+                                directors = directors,
+                                writers = writers,
+                                stars = stars,
+                                plot = plot,
+                            )
                         )
-                    )
+                    }
+                } catch (e: Exception) {
+                    Resource.Error("Ошибка обработки данных фильма")
                 }
             }
+
             else -> {
                 Resource.Error("Ошибка сервера")
             }
@@ -89,11 +117,17 @@ class MoviesRepositoryImpl(
             -1 -> {
                 Resource.Error("Проверьте подключение к интернету")
             }
+
             200 -> {
-                Resource.Success(
-                    data = movieCastConverter.convert(response as MovieCastResponse)
-                )
+                try {
+                    Resource.Success(
+                        data = movieCastConverter.convert(response as MovieCastResponse)
+                    )
+                } catch (e: Exception) {
+                    Resource.Error("Ошибка обработки данных актерского состава")
+                }
             }
+
             else -> {
                 Resource.Error("Ошибка сервера")
             }
@@ -101,7 +135,10 @@ class MoviesRepositoryImpl(
     }
 
     private suspend fun saveMovie(movies: List<Movie>) {
-        val movieEntities = movies.map { movie -> movieDbConvertor.map(movie) }
-        appDatabase.movieDao().insertMovies(movieEntities)
+        try {
+            val movieEntities = movies.map { movie -> movieDbConvertor.map(movie) }
+            appDatabase.movieDao().insertMovies(movieEntities)
+        } catch (e: Exception) {
+        }
     }
 }

@@ -8,7 +8,6 @@ import com.yanakudrinskaya.movie.utils.Resource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
-
 class NamesRepositoryImpl(private val networkClient: NetworkClient) : NamesRepository {
 
     override fun searchNames(expression: String): Flow<Resource<List<Person>>> = flow {
@@ -18,18 +17,30 @@ class NamesRepositoryImpl(private val networkClient: NetworkClient) : NamesRepos
                 emit(Resource.Error("Проверьте подключение к интернету"))
             }
             200 -> {
-                with(response as NamesSearchResponse) {
-                    val data = response.results.map {
-                        Person(id = it.id,
-                            name = it.title,
-                            description = it.description,
-                            photoUrl = it.image)
+                try {
+                    with(response as NamesSearchResponse) {
+                        val personsList = results
+
+                        val data = personsList.map { personDto ->
+                            Person(
+                                id = personDto.id,
+                                name = personDto.title,
+                                description = personDto.description,
+                                photoUrl = personDto.image
+                            )
+                        }
+                        emit(Resource.Success(data))
                     }
-                    emit(Resource.Success(data))
+                } catch (e: ClassCastException) {
+                    emit(Resource.Error("Ошибка формата данных"))
+                } catch (e: NullPointerException) {
+                    emit(Resource.Error("Ошибка обработки данных"))
+                } catch (e: Exception) {
+                    emit(Resource.Error("Неожиданная ошибка"))
                 }
             }
             else -> {
-                emit(Resource.Error("Ошибка сервера"))
+                emit(Resource.Error("Ошибка сервера (код: ${response.resultCode})"))
             }
         }
     }
